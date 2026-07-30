@@ -324,8 +324,20 @@ class StudioApplication:
         """Import uploaded references into the local library."""
         if not files:
             return "No files selected.", self._asset_rows("", "reference")
-        imported = [self.library.import_file(Path(file), kind="reference") for file in files]
+        imported = [self.library.import_file(Path(self._uploaded_path(file)), kind="reference") for file in files]
         return f"Imported {len(imported)} reference file(s).", self._asset_rows("", "reference")
+
+    def _uploaded_path(self, file: Any) -> str:
+        """Extract a safe local path from Gradio upload values across versions."""
+        if isinstance(file, str):
+            return file
+        if hasattr(file, "name") and isinstance(file.name, str):
+            return file.name
+        if isinstance(file, dict) and isinstance(file.get("name"), str):
+            return file["name"]
+        if isinstance(file, dict) and isinstance(file.get("path"), str):
+            return file["path"]
+        raise ValueError("Unsupported uploaded file object.")
 
     def _asset_rows(self, query: str, kind: str) -> list[list[Any]]:
         """Convert library assets to dataframe rows."""

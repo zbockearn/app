@@ -12,8 +12,8 @@ CacheBackend = Literal["content", "drive", "local"]
 class RepositorySettings:
     """Git repository configuration used by automated bootstrapping."""
 
-    project_repo_url: str = "https://github.com/YOUR_USERNAME/CosyVoice2_Ultra.git"
-    project_branch: str = "main"
+    project_repo_url: str = "https://github.com/zbockearn/app.git"
+    project_branch: str = "codex/build-automated-google-colab-ai-studio"
     official_repo_url: str = "https://github.com/FunAudioLLM/CosyVoice.git"
     official_branch: str = "main"
 

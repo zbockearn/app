@@ -12,3 +12,7 @@ python launch.py --debug --ui
 ```
 
 Use `--skip-install` when dependencies are already available.
+
+## Repository
+
+Source repository: `https://github.com/zbockearn/app` on branch `codex/build-automated-google-colab-ai-studio`.

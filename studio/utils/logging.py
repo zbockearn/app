@@ -4,7 +4,10 @@ from __future__ import annotations
 import logging
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
-from rich.logging import RichHandler
+try:
+    from rich.logging import RichHandler
+except Exception:
+    RichHandler = None  # type: ignore[assignment]
 
 LOG_FILES = {
     "application": "application.log",
@@ -29,7 +32,11 @@ def configure_logging(log_dir: Path, debug: bool = False) -> logging.Logger:
     error_handler = _rotating_handler(log_dir / LOG_FILES["error"], logging.ERROR, formatter)
     debug_handler = _rotating_handler(log_dir / LOG_FILES["debug"], logging.DEBUG, formatter)
 
-    console_handler = RichHandler(rich_tracebacks=debug, show_time=True, show_level=True, show_path=False)
+    if RichHandler is not None:
+        console_handler = RichHandler(rich_tracebacks=debug, show_time=True, show_level=True, show_path=False)
+    else:
+        console_handler = logging.StreamHandler()
+        console_handler.setFormatter(formatter)
     console_handler.setLevel(logging.DEBUG if debug else logging.INFO)
 
     for handler in (app_handler, legacy_handler, error_handler, debug_handler, console_handler):

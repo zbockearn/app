@@ -69,3 +69,7 @@ Use `--skip-install` when dependencies are already installed. Use `python app.py
 - [Developer Documentation](docs/DEVELOPER.md)
 - [Architecture Documentation](docs/ARCHITECTURE.md)
 - [Emotion Engine Documentation](docs/EMOTION_ENGINE.md)
+
+## Repository
+
+Source repository: `https://github.com/zbockearn/app` on branch `codex/build-automated-google-colab-ai-studio`.

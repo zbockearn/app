@@ -173,7 +173,7 @@ class EmotionAnalyzer:
             passion=0.8 if emotion in {Emotion.MOTIVATIONAL, Emotion.ROMANTIC, Emotion.ANGRY} else 0.4,
             seriousness=0.85 if serious else 0.45,
             calmness=0.85 if soft else 0.25 if energetic else 0.5,
-            dramatic_level=0.85 if emotion in {Emotion.SUSPENSE, Emotion.HORROR, Emotion.MOVIE_TRAILER if hasattr(Emotion, 'MOVIE_TRAILER') else Emotion.SUSPENSE} else intensity * 0.55,
+            dramatic_level=0.85 if emotion in {Emotion.SUSPENSE, Emotion.HORROR, Emotion.MYSTERIOUS} else intensity * 0.55,
             natural_pause_strength=0.75 if emotion in {Emotion.STORYTELLING, Emotion.DOCUMENTARY, Emotion.SUSPENSE} else 0.5,
             breathing_amount=0.65 if len(text) > 500 else 0.35,
         )

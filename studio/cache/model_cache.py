@@ -4,8 +4,6 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from pathlib import Path
-from huggingface_hub import snapshot_download
-
 from studio.configs.settings import ModelSettings
 
 
@@ -32,6 +30,8 @@ class ModelCacheManager:
         reused = target.exists() and any(target.iterdir())
         target.mkdir(parents=True, exist_ok=True)
         self.logger.info("Ensuring model %s in %s", settings.huggingface_repo_id, target)
+        from huggingface_hub import snapshot_download
+
         snapshot_download(
             repo_id=settings.huggingface_repo_id,
             local_dir=str(target),

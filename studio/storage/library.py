@@ -48,8 +48,11 @@ class LibraryStore:
 
     def import_file(self, source: Path, name: str | None = None, kind: AssetKind = "reference", tags: list[str] | None = None) -> VoiceAsset:
         """Import an audio file into the local library cache."""
-        if not source.exists():
+        source = source.resolve()
+        if not source.exists() or not source.is_file():
             raise FileNotFoundError(f"Audio source does not exist: {source}")
+        if source.suffix.lower() not in {".wav", ".mp3", ".flac", ".ogg", ".m4a", ".aac"}:
+            raise ValueError(f"Unsupported audio file type: {source.suffix}")
         asset_id = uuid.uuid4().hex
         destination = self.assets_dir / f"{asset_id}{source.suffix.lower()}"
         shutil.copy2(source, destination)
@@ -77,8 +80,8 @@ class LibraryStore:
         kept: list[VoiceAsset] = []
         for asset in assets:
             if asset.id == asset_id:
-                path = Path(asset.file_path)
-                if path.exists():
+                path = Path(asset.file_path).resolve()
+                if path.exists() and self.assets_dir.resolve() in path.parents:
                     path.unlink()
             else:
                 kept.append(asset)
