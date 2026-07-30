@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+logs/*.log
+outputs/*
+cache/*
+official/CosyVoice/
+*.ipynb_checkpoints/
