@@ -13,6 +13,7 @@ from studio.mastering.engine import MasteringEngine, MasteringOptions
 from studio.quality.report import VoiceQualityAnalyzer
 from studio.tasks.queue import BackgroundJobQueue
 from studio.configs.settings import PathSettings
+from studio.emotion import EmotionControls, EmotionEngine
 from studio.generation.cosyvoice_adapter import CosyVoiceBackendAdapter, GenerationRequest
 from studio.preprocessing.text_processor import TextProcessor
 from studio.runtime.environment import RuntimeDetector
@@ -34,6 +35,7 @@ class StudioApplication:
         self.mastering = MasteringEngine()
         self.quality = VoiceQualityAnalyzer()
         self.diagnostics = ProfessionalDiagnostics()
+        self.emotion = EmotionEngine(self.paths.cache_root)
         self.jobs = BackgroundJobQueue()
         self.backend = CosyVoiceBackendAdapter(
             self.paths.official_root,
@@ -51,6 +53,7 @@ class StudioApplication:
                         with gr.Tabs():
                             self._dashboard_tab()
                             self._generate_tab()
+                            self._emotion_tab()
                             self._reference_tab()
                             self._voice_library_tab()
                             self._voice_analyzer_tab()
@@ -125,6 +128,44 @@ class StudioApplication:
                         inputs=[script, prompt_text, reference, language, temperature, top_p, top_k, speed, seed],
                         outputs=[output, timer, status],
                     )
+
+    def _emotion_tab(self) -> None:
+        """Render the professional Emotion Studio tab."""
+        with gr.Tab("Emotion Studio"):
+            with gr.Row():
+                script = gr.Textbox(label="Emotion Script", lines=10, placeholder="Paste text to analyze emotion, style, prosody, emphasis, breathing, and pauses...")
+                live = gr.Textbox(label="Live Preview Prompt", lines=10, interactive=False)
+            with gr.Row():
+                emotion = gr.Dropdown(self.emotion.emotion_names(), value="Auto", label="Manual Emotion Override")
+                style = gr.Dropdown(self.emotion.style_names(), value="Auto", label="Speaking Style")
+            with gr.Row():
+                strength = gr.Slider(0, 1, value=0.7, step=0.01, label="Emotion Strength")
+                energy = gr.Slider(0, 1, value=0.5, step=0.01, label="Energy")
+                warmth = gr.Slider(0, 1, value=0.5, step=0.01, label="Warmth")
+                softness = gr.Slider(0, 1, value=0.5, step=0.01, label="Softness")
+            with gr.Row():
+                confidence = gr.Slider(0, 1, value=0.6, step=0.01, label="Confidence")
+                expressiveness = gr.Slider(0, 1, value=0.6, step=0.01, label="Expressiveness")
+                passion = gr.Slider(0, 1, value=0.4, step=0.01, label="Passion")
+                seriousness = gr.Slider(0, 1, value=0.5, step=0.01, label="Seriousness")
+            with gr.Row():
+                calmness = gr.Slider(0, 1, value=0.5, step=0.01, label="Calmness")
+                drama = gr.Slider(0, 1, value=0.35, step=0.01, label="Dramatic Level")
+                pauses = gr.Slider(0, 1, value=0.55, step=0.01, label="Natural Pause Strength")
+                breathing = gr.Slider(0, 1, value=0.35, step=0.01, label="Breathing Amount")
+            with gr.Row():
+                detected = gr.Textbox(label="Detected Emotion", interactive=False)
+                conf = gr.Textbox(label="Confidence", interactive=False)
+                reason = gr.Textbox(label="Reason", interactive=False)
+            graph = gr.JSON(label="Emotion Graph")
+            timeline = gr.JSON(label="Emotion Timeline")
+            history = gr.JSON(label="Emotion History")
+            analyze = gr.Button("Analyze Emotion", variant="primary")
+            analyze.click(
+                self._analyze_emotion,
+                inputs=[script, emotion, style, strength, energy, warmth, softness, confidence, expressiveness, passion, seriousness, calmness, drama, pauses, breathing],
+                outputs=[detected, conf, reason, graph, timeline, live, history],
+            )
 
     def _reference_tab(self) -> None:
         """Render reference voice manager."""
@@ -222,6 +263,16 @@ class StudioApplication:
             logs = gr.Textbox(label="Studio Logs", lines=22)
             gr.Button("Refresh Logs").click(self._read_logs, outputs=logs)
 
+    def _analyze_emotion(self, script: str, emotion: str, style: str, strength: float, energy: float, warmth: float, softness: float, confidence: float, expressiveness: float, passion: float, seriousness: float, calmness: float, drama: float, pauses: float, breathing: float) -> tuple[str, str, str, dict[str, Any], list[dict[str, Any]], str, dict[str, Any]]:
+        """Analyze emotion metadata for UI display and prompt preview."""
+        controls = EmotionControls(strength, energy, warmth, softness, confidence, expressiveness, passion, seriousness, calmness, drama, pauses, breathing)
+        analysis = self.emotion.analyze(script, emotion, style, controls)
+        data = analysis.to_dict()
+        graph = {"primary": analysis.primary_emotion.value, "style": analysis.speaking_style.value, "intensity": analysis.intensity, "blend": data["blend"], "language": analysis.language_hint}
+        timeline = data["timeline"]
+        history = {"cache_key": analysis.cache_key, "dialogue": analysis.is_dialogue, "narration": analysis.is_narration, "sentences": len(analysis.timeline)}
+        return analysis.primary_emotion.value, f"{analysis.confidence:.1%}", analysis.reason, graph, timeline, analysis.prompt_prefix, history
+
     def _master_audio(self, source: str | None, preset: str, target: float, peak: float, channel: str) -> tuple[str | None, dict[str, Any]]:
         """Master audio and return output path plus report."""
         if not source:
@@ -298,7 +349,8 @@ class StudioApplication:
         if not script.strip():
             return None, "0.00s", "Please enter text before generating."
         output = self.paths.outputs_root / f"generation_{int(time.time())}.wav"
-        request = GenerationRequest(script, prompt_text, Path(reference) if reference else None, language, int(seed) if seed else None, speed, temperature, top_p, int(top_k))
+        emotion_analysis = self.emotion.analyze(script)
+        request = GenerationRequest(script, prompt_text, Path(reference) if reference else None, language, int(seed) if seed else None, speed, temperature, top_p, int(top_k), emotion_analysis.prompt_prefix)
         try:
             path = self.backend.generate_zero_shot(request, output)
             return str(path), f"{time.perf_counter() - started:.2f}s", "Generation complete."

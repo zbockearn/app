@@ -29,6 +29,7 @@ Use `--skip-install` when dependencies are already installed. Use `python app.py
 - Long text normalization and sentence-aware chunking for later queue and merge workflows.
 - Official CosyVoice adapter that imports and invokes upstream APIs without changing official source code.
 - Final-phase production systems: mastering, voice quality reports, realtime diagnostics, performance optimization profiles, smart cache, background job queue, recovery state, rotating logs, persistent settings, and production tests.
+- Emotion Intelligence Engine with automatic emotion detection, manual override, blending-ready metadata, speaking styles, prosody, emphasis, breathing, pause planning, multilingual script hints, cached analysis, and prompt-engineering integration with the official backend.
 
 ## Architecture
 
@@ -46,6 +47,7 @@ Use `--skip-install` when dependencies are already installed. Use `python app.py
 - `studio/tasks`: background job queue with pause, resume, cancel, and history.
 - `studio/recovery`: crash classification and progress persistence.
 - `studio/settings`: autosaved professional project settings.
+- `studio/emotion`: automatic emotion, style, prosody, emphasis, breathing, pause, dialogue, narration, and multilingual intelligence for expressive official-backend generation.
 - `official`: upstream CosyVoice clone target; ignored by git.
 - `outputs`, `logs`, `cache`: generated runtime artifacts.
 
@@ -66,3 +68,4 @@ Use `--skip-install` when dependencies are already installed. Use `python app.py
 - [FAQ](docs/FAQ.md)
 - [Developer Documentation](docs/DEVELOPER.md)
 - [Architecture Documentation](docs/ARCHITECTURE.md)
+- [Emotion Engine Documentation](docs/EMOTION_ENGINE.md)

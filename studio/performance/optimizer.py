@@ -20,21 +20,25 @@ class OptimizationProfile:
 
 
 class PerformanceOptimizer:
-    """Select safe runtime optimizations without changing backend code."""
+    """Select safe runtime optimizations without changing backend code.
+
+    This studio is configured for the requested NVIDIA T4 runtime profile.
+    Non-T4 GPUs are not used aggressively; they fall back to conservative settings.
+    """
 
     def profile(self, gpu_name: str | None, vram_gb: float | None) -> OptimizationProfile:
         """Return an automatic optimization profile for known NVIDIA GPUs."""
         name = gpu_name or "CPU"
         upper = name.upper()
-        if "A100" in upper:
-            return OptimizationProfile(name, True, True, 8, True, True)
-        if "L4" in upper:
-            return OptimizationProfile(name, True, True, 4, True, True)
         if "T4" in upper:
             return OptimizationProfile(name, True, True, 2, True, False)
-        if vram_gb and vram_gb >= 16:
-            return OptimizationProfile(name, True, True, 4, True, True)
         return OptimizationProfile(name, False, False, 1, False, False)
+
+    def t4_ready(self, gpu_name: str | None) -> tuple[bool, str]:
+        """Return whether the current runtime satisfies the requested T4-only policy."""
+        if gpu_name and "T4" in gpu_name.upper():
+            return True, "NVIDIA T4 detected and enabled for optimized generation."
+        return False, "This project is configured to use only NVIDIA T4 GPU acceleration; non-T4 runtimes use safe fallback settings."
 
     @contextmanager
     def inference_context(self, mixed_precision: bool = True) -> Iterator[None]:

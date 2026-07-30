@@ -21,6 +21,7 @@ class GenerationRequest:
     temperature: float = 0.8
     top_p: float = 0.8
     top_k: int = 25
+    emotion_prompt: str = ""
 
 
 class CosyVoiceBackendAdapter:
@@ -55,7 +56,9 @@ class CosyVoiceBackendAdapter:
         try:
             engine = self.load()
             method: Callable[..., Any] = getattr(engine, "inference_zero_shot")
-            results = method(request.text, request.prompt_text, str(request.reference_audio) if request.reference_audio else None, stream=False)
+            text = f"{request.emotion_prompt}\n\n{request.text}".strip() if request.emotion_prompt else request.text
+            prompt_text = f"{request.emotion_prompt} {request.prompt_text}".strip() if request.emotion_prompt else request.prompt_text
+            results = method(text, prompt_text, str(request.reference_audio) if request.reference_audio else None, stream=False)
             first = next(iter(results)) if not isinstance(results, dict) else results
             waveform = first.get("tts_speech") if isinstance(first, dict) else first
             self._save_waveform(waveform, output_path)
