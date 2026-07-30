@@ -1,0 +1,14 @@
+huggingface_hub>=0.24.0
+gitpython>=3.1.43
+psutil>=5.9.0
+rich>=13.7.0
+packaging>=24.0
+requests>=2.32.0
+soundfile>=0.12.1
+librosa>=0.10.2
+transformers>=4.43.0
+gradio>=4.44.0
+numpy>=1.26.0
+scipy>=1.11.0
+pydub>=0.25.1
+pytest>=8.0.0
